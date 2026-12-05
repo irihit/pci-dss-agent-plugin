@@ -1,4 +1,4 @@
-# Checkout Payment Service — Design Document (Synthetic EGM Fixture)
+# Checkout Payment Service — Design Document (Synthetic Fixture)
 
 > **Synthetic Test Fixture:** Intentionally contains PCI-DSS v4.0.1 compliance defects for testing `/pci-review` and `/pci-scope`.
 

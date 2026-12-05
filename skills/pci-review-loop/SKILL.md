@@ -29,7 +29,7 @@ Runs a lightweight, configurable subset of the stateless PCI-DSS v4.0.1 auditors
 | Preset | Dispatched Auditors | Default `EvaluationMode` | Best For |
 | :--- | :--- | :--- | :--- |
 | **`quick-pr`** | `pci-data-crypto`, `pci-logging-audit`, `pci-scope-challenger` | `Scoped` | Fast daily PR diff checks for PAN/SAD leaks, log leaks, and unintended CDE expansion |
-| **`design-only`** | All 6 auditors | `Holistic` | Auditing EGM `design_draft.md`, OHM PRDs, or ADRs before coding |
+| **`design-only`** | All 6 auditors | `Holistic` | Auditing design documents, RFCs, PRDs, or ADRs before coding |
 | **`iac-only`** | `pci-scope-boundary`, `pci-data-crypto`, `pci-auth-access`, `pci-logging-audit`, `pci-scope-challenger` | `Scoped` | Auditing Terraform, Kubernetes, CloudFormation, and Dockerfiles |
 | **`client-payment-page`** | `pci-appsec-client`, `pci-data-crypto`, `pci-logging-audit` | `Scoped` | Focused Req 6.4.3 script integrity, Req 11.6.1 tamper detection, and checkout PAN handling |
 

@@ -1,7 +1,7 @@
 ---
 name: pci-review
 license: Apache-2.0
-description: Full stateless multi-domain PCI-DSS v4.0.1 compliance review for EGM design docs, source code, IaC, and git PR diffs. Dispatches up to 6 read-only fresh-eyes specialist auditors in parallel, runs optional PAN-redacted local CLI scanners, and compiles pci_review_report.md via post-hoc pci-synthesizer.
+description: Full stateless multi-domain PCI-DSS v4.0.1 compliance review for design docs, source code, IaC, and git PR diffs. Dispatches up to 6 read-only fresh-eyes specialist auditors in parallel, runs optional PAN-redacted local CLI scanners, and compiles pci_review_report.md via post-hoc pci-synthesizer.
 ---
 
 # /pci-review: Stateless Multi-Domain PCI-DSS v4.0.1 Audit
@@ -10,7 +10,7 @@ When running in Claude Code or Cowork, read `${CLAUDE_PLUGIN_ROOT}/docs/claude.m
 When running in Codex, read `docs/codex.md` (resolved 3 directories above this `SKILL.md`).
 When running in Cursor, read `docs/cursor.md` via `PCI_PLUGIN_ROOT`.
 
-Audits any combination of EGM design documents, application source code, Infrastructure-as-Code, and git diffs through isolated, read-only PCI-DSS v4.0.1 specialist auditors.
+Audits any combination of design documents, application source code, Infrastructure-as-Code, and git diffs through isolated, read-only PCI-DSS v4.0.1 specialist auditors.
 
 ---
 
@@ -27,7 +27,7 @@ Audits any combination of EGM design documents, application source code, Infrast
 
 ## Inputs
 
-- **`TargetPaths`** (Required unless `--diff` provided): One or more file or directory paths (EGM `design_draft.md`, `docs/designs/*.md`, source dirs, Terraform/K8s/CloudFormation/Dockerfiles).
+- **`TargetPaths`** (Required unless `--diff` provided): One or more file or directory paths (design docs such as `docs/designs/*.md`, ADRs, RFCs, PRDs, source dirs, Terraform/K8s/CloudFormation/Dockerfiles).
 - **`--diff <ref>`** (Optional): Git diff range (e.g., `--diff main...HEAD`). Parent saves the diff to a temporary file inside the artifact/working directory and passes both the diff file and modified source paths to auditors.
 - **`ContextFiles`** (Optional): Additional read-only baseline files. Auto-attach `pci_scope_map.md` if present in the working or artifact directory.
 - **`EntityRole`** (Optional): `Merchant` | `Service Provider` (read from `pci_scope_map.md` if present; otherwise default to `Merchant`).
@@ -43,7 +43,7 @@ Audits any combination of EGM design documents, application source code, Infrast
 1. If neither `TargetPaths` nor `--diff` is supplied, ask the user in plain chat text for the target paths or git diff range and wait.
 2. Verify every target path exists. Resolve `PLUGIN_ROOT` (3 directories above this `SKILL.md`, or `${CLAUDE_PLUGIN_ROOT}` / `PCI_PLUGIN_ROOT`).
 3. Determine **`EvaluationMode`**:
-   - **`Holistic`**: Target includes a system design document (e.g., EGM `design_draft.md`, ADR, architecture spec) or a full combined design+code+IaC bundle.
+   - **`Holistic`**: Target includes a system design document (e.g., architecture spec, RFC, ADR, or PRD) or a full combined design+code+IaC bundle.
    - **`Scoped`**: Target is a partial code file/directory, IaC module, frontend component, or `--diff` PR without a holistic design doc.
 4. Load `EntityRole` and `ComplianceProfile` from `pci_scope_map.md` if present; otherwise use caller values or conservative defaults (`Merchant` / `SAQ D`).
 

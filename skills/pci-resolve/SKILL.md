@@ -1,7 +1,7 @@
 ---
 name: pci-resolve
 license: Apache-2.0
-description: Interactive PCI-DSS v4.0.1 remediation workflow. Walks through pci_review_report.md findings ordered Blocker -> Major -> Nit, applies approved patches to EGM design docs, code, or IaC, and logs formal Compensating Control / Customized Approach / TRA deferrals with expiration dates in pci_resolution_log.md.
+description: Interactive PCI-DSS v4.0.1 remediation workflow. Walks through pci_review_report.md findings ordered Blocker -> Major -> Nit, applies approved patches to design docs, code, or IaC, and logs formal Compensating Control / Customized Approach / TRA deferrals with expiration dates in pci_resolution_log.md.
 ---
 
 # /pci-resolve: Interactive Finding Resolution & Deferral Logging
@@ -40,9 +40,9 @@ Guides the engineer through active findings from `pci_review_report.md` (or `pci
 
 ### Step 2: Severity-Ordered Interactive Triage (`Blocker` → `Major` → `Nit`)
 For each active finding (preserving its `Finding ID`, `PCI-DSS v4.0.1 Req`, `Affected Scope`, and `Fingerprint`):
-1. Present concisely: the defect, PCI-DSS requirement, affected `file:line` or EGM section, and proposed concrete remediation.
+1. Present concisely: the defect, PCI-DSS requirement, affected `file:line` or document section, and proposed concrete remediation.
 2. Offer clear choices:
-   - **Remediate now**: Apply the concrete patch to the EGM design doc, source code, or IaC, run the finding's `Verification Method` when feasible, and record `Disposition: Remediated` in `pci_resolution_log.md`.
+   - **Remediate now**: Apply the concrete patch to the design doc, source code, or IaC, run the finding's `Verification Method` when feasible, and record `Disposition: Remediated` in `pci_resolution_log.md`.
    - **Log formal deferral**: Record `Compensating Control`, `Customized Approach`, or `TRA Deferred` in `pci_resolution_log.md` with **required fields**:
      - Exact `Fingerprint` copied verbatim from `ReportFile`
      - `PCI-DSS Req` and `Affected Scope`

@@ -25,14 +25,14 @@
 
 ## 概要
 
-`pci-dss-agent-plugins` は、**Elephant-Goldfish Model (EGM)** の「長期コンテキスト保持役（ステートフル）× ゼロコンテキスト監査役（ステートレス）」アーキテクチャを、開発エンジニア向けの **PCI-DSS v4.0.1（2025年3月31日発効の新規必須要件を含む）** シフトレフト監査に適用した AI エージェントプラグインです。
+`pci-dss-agent-plugins` は、**Elephant-Goldfish Model** の「長期コンテキスト保持役（ステートフル）× ゼロコンテキスト監査役（ステートレス）」アーキテクチャを、開発エンジニア向けの **PCI-DSS v4.0.1（2025年3月31日発効の新規必須要件を含む）** シフトレフト監査に適用した AI エージェントプラグインです。
 
-設計書の執筆自体は EGM（`/egm-draft`）や OHM（`/ohm-draft`）など既存ツールに任せ、**CDE スコープ整理・多角的監査・対話型是正・コンプライアンスドリフト検知**に特化しています。
+特定の設計ツールや専用テンプレートを前提とせず、既存の設計書（アーキテクチャ設計書・RFC・ADR・PRD 等）、ソースコード、IaC、Git PR 差分をそのまま監査できるよう、**CDE スコープ整理・多角的監査・対話型是正・コンプライアンスドリフト検知**に特化しています。
 
 ```mermaid
 flowchart LR
-    EGM["EGM / OHM 設計書<br/>コード / IaC / Git PR 差分"] --> Scope["/pci-scope<br/>CDE 境界整理＆縮小提案"]
-    EGM --> Review["/pci-review・/pci-review-loop<br/>6 体のステートレス専門監査役"]
+    Inputs["設計書 / RFC / ADR<br/>コード / IaC / Git PR 差分"] --> Scope["/pci-scope<br/>CDE 境界整理＆縮小提案"]
+    Inputs --> Review["/pci-review・/pci-review-loop<br/>6 体のステートレス専門監査役"]
     Scope --> Review
     Review --> Resolve["/pci-resolve<br/>修正適用 / 補償コントロール・TRA 記録"]
     Resolve --> Drift["/pci-drift-report<br/>承認済み設計 vs 現行コード/IaC 乖離検知"]
@@ -40,7 +40,7 @@ flowchart LR
 
 ### 主な特徴
 - **真のステートレス隔離監査**: 6 体のドメイン専門監査役はすべて読み取り専用かつ会話履歴ゼロで並列起動し、過去の先送り理由（`pci_resolution_log.md`）にも影響されません。サブエージェント隔離が利用できない環境や必須ファイルの読込失敗時は、偽の `Pass` を出さず必ず **`Incomplete`** を返します。
-- **EGM 設計書をそのまま監査**: 専用テンプレートへの書き換え不要で、EGM の `design_draft.md`、ADR、バックエンド/フロントエンドコード、Terraform / Kubernetes / CloudFormation / Dockerfile、Git PR 差分（`--diff main...HEAD`）を監査できます。
+- **テンプレート非依存の汎用設計書・コード監査**: 専用テンプレートへの書き換え不要で、任意の Markdown 設計書・RFC・ADR・PRD、バックエンド/フロントエンドコード、Terraform / Kubernetes / CloudFormation / Dockerfile、Git PR 差分（`--diff main...HEAD`）をそのまま監査できます。
 - **EntityRole / SAQ プロファイル対応**: `Merchant` / `Service Provider`（Req 3.6.1.1、Req 10.7.1、Req 11.4.6、Req 11.5.1.1、Appendix A1 を有効化）および `SAQ A` / `SAQ A-EP` / `SAQ D` / `ROC` に対応。未指定時は安全側（`Merchant / SAQ D`）で評価しつつ、Hosted Fields / リダイレクト構成による `SAQ A` 縮小案を提案します。
 - **PR ノイズを抑える評価モード切替**: 全体設計書は `Holistic` モードで網羅検査し、単体コードや PR 差分（`Scoped` モード）では他レイヤー固有の要件（例: Python コードに対する NTP 設定等）を非ブロッキングの `Unverified / Outside Artifact Scope` へ分離します。
 - **機械的 PAN マスキング付き CLI 連携**: 任意でローカルの `gitleaks` / `semgrep` / `checkov` / `trivy` を実行できるゼロ依存ラッパー（`scripts/run_scanners.py`）を同梱。Luhn 判定に一致する 13〜19 桁の PAN 候補を LLM に渡す前に必ず `BIN(6)******LAST(4)` へ自動マスクします。
@@ -95,7 +95,7 @@ Cursor を再読み込みしてください。詳細は [Cursor ガイド](docs/
 
 ## クイックスタート
 
-EGM で作成した設計書、決済コード、Terraform IaC をまとめて PCI-DSS v4.0.1 監査する：
+既存の設計書、決済コード、Terraform IaC をまとめて PCI-DSS v4.0.1 監査する：
 
 ```text
 /pci-review docs/designs/checkout.md src/payments/ infra/terraform/
@@ -119,7 +119,7 @@ EGM で作成した設計書、決済コード、Terraform IaC をまとめて P
 /pci-resolve
 ```
 
-承認済み EGM 設計書と現行コード・IaC のコンプライアンス乖離を検知する：
+承認済み設計書と現行コード・IaC のコンプライアンス乖離を検知する：
 
 ```text
 /pci-drift-report docs/designs/checkout.md src/payments/ infra/terraform/
@@ -132,10 +132,10 @@ EGM で作成した設計書、決済コード、Terraform IaC をまとめて P
 | スキル | 実行モデル | 用途 | 出力成果物 |
 | :--- | :--- | :--- | :--- |
 | [`/pci-scope`](skills/pci-scope/SKILL.md) | ステートフル（親） | 既存設計書・コード・IaC から PAN/SAD 経路を抽出し、CDE / Connected-to / Out-of-Scope 分類と縮小案を整理 | `pci_scope_map.md` |
-| [`/pci-review`](skills/pci-review/SKILL.md) | ステートレス並列（`Mode: REVIEW`） | EGM 設計書・コード・IaC・Git 差分に対するフル PCI-DSS v4.0.1 監査（自動フィルタ・任意 CLI スキャナ連携対応） | `pci_review_report.md` |
+| [`/pci-review`](skills/pci-review/SKILL.md) | ステートレス並列（`Mode: REVIEW`） | 設計書・コード・IaC・Git 差分に対するフル PCI-DSS v4.0.1 監査（自動フィルタ・任意 CLI スキャナ連携対応） | `pci_review_report.md` |
 | [`/pci-review-loop`](skills/pci-review-loop/SKILL.md) | ステートレス並列（`Mode: REVIEW`） | プリセット（`quick-pr`, `design-only`, `iac-only`, `client-payment-page`）や監査役・要件番号指定による軽量反復レビュー | `pci_review_report.md` |
 | [`/pci-resolve`](skills/pci-resolve/SKILL.md) | ステートフル（親） | `Blocker` → `Major` → `Nit` 順に対話で修正パッチ適用、または期限付き補償コントロール / TRA を記録 | 修正対象ファイル + `pci_resolution_log.md` |
-| [`/pci-drift-report`](skills/pci-drift-report/SKILL.md) | ステートレス並列（`Mode: DRIFT`） | 承認済み EGM 設計書・`pci_scope_map.md` と現行コード・IaC のコンプライアンス乖離・スコープ拡大を検知 | `pci_drift_report.md` |
+| [`/pci-drift-report`](skills/pci-drift-report/SKILL.md) | ステートレス並列（`Mode: DRIFT`） | 承認済み設計書・`pci_scope_map.md` と現行コード・IaC のコンプライアンス乖離・スコープ拡大を検知 | `pci_drift_report.md` |
 
 ---
 

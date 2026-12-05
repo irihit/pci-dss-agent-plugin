@@ -1,7 +1,7 @@
 ---
 name: pci-scope
 license: Apache-2.0
-description: Stateful CDE scope mapper and minimizer for PCI-DSS v4.0.1. Extracts Account Data (PAN/CHD) and SAD flows from existing EGM design docs, code, or IaC, sets EntityRole and ComplianceProfile, and generates pci_scope_map.md with scope-reduction recommendations.
+description: Stateful CDE scope mapper and minimizer for PCI-DSS v4.0.1. Extracts Account Data (PAN/CHD) and SAD flows from existing design docs, code, or IaC, sets EntityRole and ComplianceProfile, and generates pci_scope_map.md with scope-reduction recommendations.
 ---
 
 # /pci-scope: CDE Scope Mapping & Minimization
@@ -10,7 +10,7 @@ When running in Claude Code or Cowork, read `${CLAUDE_PLUGIN_ROOT}/docs/claude.m
 When running in Codex, read `docs/codex.md` (resolved 3 directories above this `SKILL.md`).
 When running in Cursor, read `docs/cursor.md` via `PCI_PLUGIN_ROOT`.
 
-Interactively maps PCI-DSS v4.0.1 scope from existing EGM design docs, source code, or IaC and proposes concrete architectural reductions (PSP Hosted Fields, Redirect/iFrame, P2PE, Tokenization, Segmentation).
+Interactively maps PCI-DSS v4.0.1 scope from existing design docs, source code, or IaC and proposes concrete architectural reductions (PSP Hosted Fields, Redirect/iFrame, P2PE, Tokenization, Segmentation).
 
 ---
 
@@ -26,7 +26,7 @@ Interactively maps PCI-DSS v4.0.1 scope from existing EGM design docs, source co
 
 ## Inputs
 
-- **`TargetPaths`** (Required): Existing EGM design doc(s), source directories, and/or IaC paths to inspect.
+- **`TargetPaths`** (Required): Existing design doc(s), source directories, and/or IaC paths to inspect.
 - **`EntityRole`** (Optional): `Merchant` (default) | `Service Provider`.
 - **`ComplianceProfile`** (Optional): `SAQ D` (default) | `SAQ A` | `SAQ A-EP` | `ROC`.
 

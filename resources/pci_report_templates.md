@@ -12,7 +12,7 @@ All generated artifacts MUST follow the deterministic schemas below. Write narra
 - **Generated:** YYYY-MM-DD
 - **EntityRole:** Merchant | Service Provider
 - **ComplianceProfile:** SAQ A | SAQ A-EP | SAQ D | ROC
-- **Assessed Inputs:** <paths to EGM design docs, code dirs, IaC dirs>
+- **Assessed Inputs:** <paths to design docs, code dirs, IaC dirs>
 
 ## 1. Account Data & SAD Inventory
 | Data Element | Present? | Entry Point | Processing / Transit | Storage? | Classification |
@@ -141,7 +141,7 @@ flowchart LR
 - **Overall Verdict:** `Pass` | `Conditional Pass` | `Fail` | `Incomplete`
 - **EntityRole:** Merchant | Service Provider
 - **ComplianceProfile:** SAQ A | SAQ A-EP | SAQ D | ROC
-- **Baseline Documents:** `<EGM design doc(s) / pci_scope_map.md>`
+- **Baseline Documents:** `<design doc(s) / pci_scope_map.md>`
 - **Live Implementation Targets:** `<code / IaC paths>`
 - **Drift Summary:** `Blocker: N` | `Major: N` | `Nit: N`
 

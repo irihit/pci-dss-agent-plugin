@@ -16,9 +16,9 @@
 
 Software and infrastructure engineers frequently introduce PCI-DSS v4.0.1 compliance violations during system design, application coding, and Infrastructure-as-Code (IaC) authoring—such as unnecessary Cardholder Data Environment (CDE) scope expansion, Primary Account Number (PAN) or Sensitive Authentication Data (SAD) leakage into logs or databases, weak cryptography/TLS configurations, missing MFA on CDE access paths, unmanaged payment-page JavaScript (Req 6.4.3), or missing tamper-detection headers (Req 11.6.1).
 
-Reviewing these artifacts inside the same AI session that authored the design or code suffers from confirmation bias and tacit context blindness. Inspired by the **Elephant-Goldfish Model (EGM)**, `pci-dss-agent-plugins` separates a **stateful orchestrator** (which scopes CDE boundaries, runs reviews, and drives interactive remediation) from **stateless, read-only, fresh-eyes specialist auditors** (which receive zero prior conversation history and inspect design docs, source code, IaC, and PR diffs strictly against PCI-DSS v4.0.1 controls).
+Reviewing these artifacts inside the same AI session that authored the design or code suffers from confirmation bias and tacit context blindness. Inspired by the **Elephant-Goldfish Model** dual-memory architecture, `pci-dss-agent-plugins` separates a **stateful orchestrator** (which scopes CDE boundaries, runs reviews, and drives interactive remediation) from **stateless, read-only, fresh-eyes specialist auditors** (which receive zero prior conversation history and inspect design docs, source code, IaC, and PR diffs strictly against PCI-DSS v4.0.1 controls).
 
-Because engineers already use tools like EGM (`/egm-draft`) or OHM (`/ohm-draft`) to author general software design documents and PRDs, this plugin intentionally focuses on **scoping, auditing, resolving, and drift detection** rather than competing with design-drafting workflows.
+Because engineering teams already author design documents, RFCs, ADRs, and PRDs using their own workflows and templates, this plugin intentionally focuses on **scoping, auditing, resolving, and drift detection** rather than imposing a separate design-drafting workflow.
 
 ---
 
@@ -26,18 +26,18 @@ Because engineers already use tools like EGM (`/egm-draft`) or OHM (`/ohm-draft`
 
 ### Goals
 1. **Shift-Left PCI-DSS v4.0.1 Review**: Detect PCI-DSS v4.0.1 violations (including all future-dated requirements that became mandatory on March 31, 2025) across:
-   - Existing Markdown design documents (including EGM `design_draft.md`, OHM `requirements_draft.md`, ADRs, RFCs) without requiring template rewrites.
+   - Existing Markdown design documents (architecture specs, RFCs, ADRs, PRDs) without requiring template rewrites.
    - Application source code (backend APIs, payment handlers, frontend checkout pages, logging/error paths).
    - Infrastructure-as-Code (Terraform, Kubernetes manifests, CloudFormation, Dockerfiles).
    - Git PR diffs (`base...head`) and mixed multi-artifact targets (e.g., design doc + code + IaC together).
 2. **True Stateless Fresh-Eyes Isolation**: Every domain auditor executes in a fresh subagent context with zero parent conversation history and read-only tool permissions—for both `/pci-review` (`/pci-review-loop`) and `/pci-drift-report`.
-3. **EGM Interoperability**: Seamlessly review EGM-generated design docs, apply fixes back to them via `/pci-resolve`, and detect compliance drift between approved EGM docs and live code/IaC via `/pci-drift-report`.
+3. **Template-Agnostic Design Doc Interoperability**: Seamlessly review existing Markdown design documents regardless of authoring tool or template, apply fixes back to them via `/pci-resolve`, and detect compliance drift between approved design docs and live code/IaC via `/pci-drift-report`.
 4. **Role & SAQ Profile Awareness**: Support `Merchant` vs. `Service Provider` entity roles and `SAQ A` / `SAQ A-EP` / `SAQ D` / `ROC` profiles (defaulting conservatively to `Merchant / SAQ D` when unspecified, while recommending SAQ A scope minimization whenever Hosted Fields / Redirect patterns are detected).
 5. **4-Harness Portability**: Ship from a single canonical source of skills, agents, and PCI-DSS references that works natively across **Antigravity**, **Claude Code**, **Codex**, and **Cursor**.
 6. **Actionable, Verifiable Findings**: Every finding maps to specific PCI-DSS v4.0.1 requirement IDs, exact file/line or section evidence, deterministic severity (`Blocker` / `Major` / `Nit`), concrete remediation, and a deterministic verification method.
 
 ### Non-Goals
-1. **General Design / PRD Authoring**: No `/pci-draft` skill; general design authoring remains in EGM or the user's preferred workflow.
+1. **General Design / PRD Authoring**: No `/pci-draft` skill; general design authoring remains in the team's preferred workflow.
 2. **Formal QSA / ROC / SAQ Attestation**: Does not generate legal attestation packages, replace a Qualified Security Assessor (QSA), or perform external ASV network scans / penetration tests.
 3. **Autonomous Production Changes**: Never applies cloud changes, pushes git branches, opens PRs, or installs third-party CLI tools automatically.
 4. **Additional Harnesses in v0.1.0**: Windsurf, GitHub Copilot, and OpenCode adapters are out of scope for the initial release.
@@ -46,7 +46,7 @@ Because engineers already use tools like EGM (`/egm-draft`) or OHM (`/ohm-draft`
 1. **Silent In-Thread Fallback**: Simulating "stateless auditors" inside the parent thread when subagent spawning is unavailable. If fresh-context subagents cannot be launched, the review or drift check MUST stop and report `Incomplete`.
 2. **False-Pass Optimism**: Returning a `Pass` verdict when an auditor failed to launch, timed out, or could not read the target file or bundled PCI-DSS control reference. Any missing read MUST yield `Incomplete`.
 3. **Live PAN/SAD Echoing**: Copying raw 13–19 digit PAN sequences or CVV values verbatim into generated Markdown reports, scanner outputs, or chat responses. All suspected PANs MUST be masked (e.g., `411111******1111`) and referenced strictly by `file:line`.
-4. **Template Lock-In**: Rejecting an EGM design doc or arbitrary repo layout because it lacks custom PCI headings.
+4. **Template Lock-In**: Rejecting an existing design document or arbitrary repo layout because it lacks custom PCI headings.
 5. **Cross-Layer PR Noise**: Flagging infrastructure-only controls (e.g., NTP Req 10.6) as blocking `Major` failures during a focused application-code PR review instead of classifying them as `Unverified / Outside Artifact Scope`.
 
 ---
@@ -77,11 +77,11 @@ Because engineers already use tools like EGM (`/egm-draft`) or OHM (`/ohm-draft`
 
 | Approach | Summary | Trade-Offs | Decision |
 | :--- | :--- | :--- | :--- |
-| **Approach A' (Selected): Review-Focused + 6 PCI-DSS Domain Specialists** | 5 review-centric skills (`/pci-scope`, `/pci-review`, `/pci-review-loop`, `/pci-resolve`, `/pci-drift-report`) backed by 6 domain-specialist read-only auditors (`scope-boundary`, `data-crypto`, `auth-access`, `appsec-client`, `logging-audit`, `scope-challenger`) + post-hoc `pci-synthesizer`. | **Pros:** Highest detection accuracy on nuanced PCI-DSS v4.0.1 requirements (Req 6.4.3, 11.6.1, 3.5.1.1, 8.4.2, 10.2, 12.3.3); unified cross-layer checks across design + code + IaC; complements EGM cleanly; `/pci-review-loop` provides fast targeted runs. **Cons:** Full `/pci-review` launches up to 6 auditors + synthesizer (moderate-to-high token cost). | **Selected** |
+| **Approach A' (Selected): Review-Focused + 6 PCI-DSS Domain Specialists** | 5 review-centric skills (`/pci-scope`, `/pci-review`, `/pci-review-loop`, `/pci-resolve`, `/pci-drift-report`) backed by 6 domain-specialist read-only auditors (`scope-boundary`, `data-crypto`, `auth-access`, `appsec-client`, `logging-audit`, `scope-challenger`) + post-hoc `pci-synthesizer`. | **Pros:** Highest detection accuracy on nuanced PCI-DSS v4.0.1 requirements (Req 6.4.3, 11.6.1, 3.5.1.1, 8.4.2, 10.2, 12.3.3); unified cross-layer checks across design + code + IaC; integrates with any design-authoring workflow; `/pci-review-loop` provides fast targeted runs. **Cons:** Full `/pci-review` launches up to 6 auditors + synthesizer (moderate-to-high token cost). | **Selected** |
 | **Approach B: Review-Focused + 3 Artifact-Axis Auditors** | Split auditors by artifact type (`pci-design-auditor`, `pci-code-auditor`, `pci-iac-auditor`) + synthesizer; each auditor checks all 12 requirements. | **Pros:** Fewer subagents, lower token cost and faster runtime. **Cons:** Dilutes auditor attention across all 12 requirements, increasing false negatives on specific v4.0.1 rules and cross-layer code+IaC inconsistencies. | Rejected |
-| **Approach C: EGM-Strict 5-Stage Sequential Gated Review** | Run 5 sequential stages with mandatory human approval gates between every stage. | **Pros:** Rigorous for greenfield payment-platform architecture sign-offs. **Cons:** Too heavy for routine code, PR diff, and IaC reviews during daily engineering workflows. | Rejected |
+| **Approach C: Strict 5-Stage Sequential Gated Review** | Run 5 sequential stages with mandatory human approval gates between every stage. | **Pros:** Rigorous for greenfield payment-platform architecture sign-offs. **Cons:** Too heavy for routine code, PR diff, and IaC reviews during daily engineering workflows. | Rejected |
 
-**Why Approach A' Wins**: Because design authoring stays in EGM, this plugin's sole value is **catching real PCI-DSS v4.0.1 defects across design docs, code, and IaC with high precision**. Specializing stateless auditors by PCI-DSS control domain directly maximizes review depth while keeping `/pci-review-loop` and applicability filtering available for lightweight PR checks.
+**Why Approach A' Wins**: Because design authoring remains in each team's own workflow, this plugin's sole value is **catching real PCI-DSS v4.0.1 defects across design docs, code, and IaC with high precision**. Specializing stateless auditors by PCI-DSS control domain directly maximizes review depth while keeping `/pci-review-loop` and applicability filtering available for lightweight PR checks.
 
 ---
 
@@ -91,7 +91,7 @@ Because engineers already use tools like EGM (`/egm-draft`) or OHM (`/ohm-draft`
 
 ```mermaid
 flowchart TB
-    Engineer["Engineer (User)<br/>Designs in EGM, writes Code & IaC"]
+    Engineer["Engineer (User)<br/>Authors Design Docs, Code & IaC"]
 
     subgraph Harness["Host Coding Agent Harness (Antigravity / Claude Code / Codex / Cursor)"]
         subgraph Parent["Stateful Parent Agent (Orchestrator)"]
@@ -118,7 +118,7 @@ flowchart TB
     end
 
     subgraph Workspace["Target Engineering Workspace"]
-        Targets["Review Targets<br/>EGM Design Docs | Source Code | IaC | Git Diff"]
+        Targets["Review Targets<br/>Design Docs | Source Code | IaC | Git Diff"]
         ResLog["Optional Deferral Ledger<br/>pci_resolution_log.md (Synthesizer-only)"]
         Artifacts["Generated Markdown Artifacts<br/>pci_scope_map.md | pci_review_report.md<br/>pci_resolution_log.md | pci_drift_report.md"]
     end
@@ -227,8 +227,8 @@ pci-dss-agent-plugin/
 │   └── cursor.md                            # Cursor local Agent integration guide
 └── tests/
     ├── test_plugin_integrity.py             # Offline structural, manifest, adapter, redactor, and link validation suite
-    └── fixtures/                            # Synthetic EGM design doc, code, and IaC fixtures (zero Luhn-valid PANs)
-        ├── sample_egm_design.md
+    └── fixtures/                            # Synthetic design doc, code, and IaC fixtures (zero Luhn-valid PANs)
+        ├── sample_checkout_design.md
         ├── sample_payment_handler.py
         └── sample_cde_network.tf
 ```
@@ -241,7 +241,7 @@ pci-dss-agent-plugin/
 
 Every review and scope workflow supports two explicit metadata parameters (read automatically from `pci_scope_map.md` if present, or passed via prompt/intake):
 - **`EntityRole`**: `Merchant` (default) | `Service Provider`
-  - When `Service Provider` is set, auditors activate additional Service-Provider-only PCI-DSS v4.0.1 requirements: Req 3.5.1.2/3.6.1.1 SP key separation, Req 10.7.2 critical security control failure detection (mandatory March 31, 2025), Req 11.4.6 semi-annual segmentation penetration testing, Req 12.4.1/12.4.2 executive & quarterly compliance reviews, Req 12.9 TPSP customer acknowledgments, and **Appendix A1** (multi-tenant service provider logical/access isolation).
+  - When `Service Provider` is set, auditors activate additional Service-Provider-only PCI-DSS v4.0.1 requirements: Req 3.6.1.1 SP key separation, Req 10.7.1 SP critical security control failure detection, Req 11.4.6 semi-annual segmentation penetration testing, Req 11.5.1.1 covert malware detection, Req 12.4.1/12.4.2 executive & quarterly compliance reviews, Req 12.5.2.1, Req 12.9 TPSP customer acknowledgments, and **Appendix A1** (multi-tenant service provider logical/access isolation).
 - **`ComplianceProfile`**: `SAQ D` (default, conservative fallback) | `SAQ A` | `SAQ A-EP` | `ROC`
   - `SAQ A` (fully outsourced card processing via PSP Redirect / iFrame / Hosted Fields): focuses strongly on **Req 6.4.3** (payment-page script authorization/integrity), **Req 11.6.1** (tamper detection), **Req 2 / 8** (merchant admin access), and **Req 12.8** (TPSP responsibility matrix); verifies that NO PAN/SAD actually touches merchant servers (any server-side PAN handling immediately triggers a `Blocker` for SAQ A disqualification!).
   - `SAQ A-EP`: applies full web-tier, e-commerce server, TLS, logging, and client-side controls even when card data posts to a PSP.
@@ -258,14 +258,14 @@ All skills share these **Common Runtime Conventions**:
 
 | Skill | Execution Model | Purpose | Primary Inputs | Output Artifact |
 | :--- | :--- | :--- | :--- | :--- |
-| **`/pci-scope`** | Stateful Parent | Interactively extract Account Data (PAN/CHD) & SAD flows from existing EGM design docs, code, or IaC; set `EntityRole` & `ComplianceProfile`; classify components into **CDE**, **Connected-to / Security-Impacting**, and **Out-of-Scope**; propose concrete scope-minimization refactors (PSP Hosted Fields, Redirect, Tokenization, P2PE, Segmentation). | Design doc(s), repo paths, or IaC dirs | `pci_scope_map.md` (with Mermaid C4 / data-flow diagram) |
-| **`/pci-review`** | Flat Parallel Stateless Swarm (`Mode: REVIEW`) + Post-Hoc Synthesizer | Full PCI-DSS v4.0.1 audit of EGM design docs, source code, IaC, git diffs, or mixed targets. Determines `EvaluationMode` (`Holistic` vs. `Scoped/Partial`), loads `pci_scope_map.md` if present, optionally runs `scripts/run_scanners.py` (with explicit user opt-in), dispatches applicable read-only auditors in parallel, and reconciles findings (including `pci_resolution_log.md` in synthesizer only). | `TargetPaths` and/or `--diff <ref>`, optional `ContextFiles`, optional `EntityRole` / `ComplianceProfile`, optional `--with-scanners` / `--all` | `pci_review_report.md` |
+| **`/pci-scope`** | Stateful Parent | Interactively extract Account Data (PAN/CHD) & SAD flows from existing design docs, code, or IaC; set `EntityRole` & `ComplianceProfile`; classify components into **CDE**, **Connected-to / Security-Impacting**, and **Out-of-Scope**; propose concrete scope-minimization refactors (PSP Hosted Fields, Redirect, Tokenization, P2PE, Segmentation). | Design doc(s), repo paths, or IaC dirs | `pci_scope_map.md` (with Mermaid C4 / data-flow diagram) |
+| **`/pci-review`** | Flat Parallel Stateless Swarm (`Mode: REVIEW`) + Post-Hoc Synthesizer | Full PCI-DSS v4.0.1 audit of design docs, source code, IaC, git diffs, or mixed targets. Determines `EvaluationMode` (`Holistic` vs. `Scoped/Partial`), loads `pci_scope_map.md` if present, optionally runs `scripts/run_scanners.py` (with explicit user opt-in), dispatches applicable read-only auditors in parallel, and reconciles findings (including `pci_resolution_log.md` in synthesizer only). | `TargetPaths` and/or `--diff <ref>`, optional `ContextFiles`, optional `EntityRole` / `ComplianceProfile`, optional `--with-scanners` / `--all` | `pci_review_report.md` |
 | **`/pci-review-loop`** | Flat Parallel Stateless Swarm (`Mode: REVIEW`) + Post-Hoc Synthesizer | Fast targeted or iterative audit. Accepts explicit auditor subset, presets (`quick-pr`, `design-only`, `iac-only`, `client-payment-page`), or PCI-DSS requirement filters (e.g., `Req 3, 10`). Supports iterative re-runs after fixes until active `Blocker` count = 0. | Target(s) + auditor list / preset / requirement filter | `pci_review_report.md` (or custom output path) |
-| **`/pci-resolve`** | Stateful Parent | Interactive remediation of `pci_review_report.md` ordered `Blocker` → `Major` → `Nit`. For each finding, agrees with the user to either: (a) patch the EGM design doc / code / IaC directly, or (b) record a formal deferral with Compensating Control / Customized Approach / TRA rationale, owner, and review expiration date (`YYYY-MM-DD`) in `pci_resolution_log.md`. Never silently drops a `Blocker`. | `ReportFile` (default: `pci_review_report.md`) | Updated target files + `pci_resolution_log.md` |
-| **`/pci-drift-report`** | Flat Parallel Stateless Swarm (`Mode: DRIFT`) + Post-Hoc Synthesizer | Fresh-eyes compliance drift detection comparing an approved baseline (EGM design doc and/or `pci_scope_map.md`) against current source code, IaC, and dependencies. Surfaces unreviewed PAN entry points, widened SG/FW rules, new payment-page scripts (Req 6.4.3), TLS downgrades, logging regressions, or IAM privilege creep. | `BaselineDocs` + `CodePaths` / `IaCPaths` | `pci_drift_report.md` |
+| **`/pci-resolve`** | Stateful Parent | Interactive remediation of `pci_review_report.md` ordered `Blocker` → `Major` → `Nit`. For each finding, agrees with the user to either: (a) patch the design doc / code / IaC directly, or (b) record a formal deferral with Compensating Control / Customized Approach / TRA rationale, owner, and review expiration date (`YYYY-MM-DD`) in `pci_resolution_log.md`. Never silently drops a `Blocker`. | `ReportFile` (default: `pci_review_report.md`) | Updated target files + `pci_resolution_log.md` |
+| **`/pci-drift-report`** | Flat Parallel Stateless Swarm (`Mode: DRIFT`) + Post-Hoc Synthesizer | Fresh-eyes compliance drift detection comparing an approved baseline (design doc and/or `pci_scope_map.md`) against current source code, IaC, and dependencies. Surfaces unreviewed PAN entry points, widened SG/FW rules, new payment-page scripts (Req 6.4.3), TLS downgrades, logging regressions, or IAM privilege creep. | `BaselineDocs` + `CodePaths` / `IaCPaths` | `pci_drift_report.md` |
 
 #### Holistic vs. Scoped / Partial Artifact Semantics (Designer Call)
-- **`EvaluationMode: Holistic`** (default when a system design doc—such as an EGM `design_draft.md`—or a combined design+code+IaC bundle is provided): Missing required controls or undocumented boundaries within the declared `ComplianceProfile` are flagged as `Major` (or `Blocker` if directly violating a mandatory rule).
+- **`EvaluationMode: Holistic`** (default when a system design doc—such as an architecture spec, RFC, ADR, or PRD—or a combined design+code+IaC bundle is provided): Missing required controls or undocumented boundaries within the declared `ComplianceProfile` are flagged as `Major` (or `Blocker` if directly violating a mandatory rule).
 - **`EvaluationMode: Scoped`** (default when reviewing a single code file, backend/frontend directory, Terraform module, or `--diff <ref>` without a holistic design doc):
   - Defects directly observable *within* the supplied artifact's layer are rated `Blocker` / `Major` / `Nit` normally.
   - Mandatory controls belonging to a *different* layer not provided in the review (e.g., NTP Req 10.6 or S3 12-month log retention when reviewing a Python checkout handler, or IAM RBAC when reviewing a checkout `.tsx` component) are emitted under **`Unverified / Outside Artifact Scope`** — strictly non-blocking so routine PR reviews remain high-signal.
@@ -367,8 +367,8 @@ Every active finding MUST contain:
 ## 9. Decision Ownership
 
 ### Decided by User
-- Target audience & purpose: software/infrastructure engineers shifting PCI-DSS v4.0.1 compliance left across EGM design docs, code, and IaC.
-- Review-focused 5-skill lifecycle complementing EGM (no competing `/pci-draft`).
+- Target audience & purpose: software/infrastructure engineers shifting PCI-DSS v4.0.1 compliance left across design docs, code, and IaC.
+- Review-focused 5-skill lifecycle independent of any specific design-authoring tool (no competing `/pci-draft`).
 - Architecture: Approach A' (6 PCI-DSS v4.0.1 domain-specialist stateless auditors + synthesizer).
 - Entity Role (`Merchant` / `Service Provider`) & SAQ Profile (`SAQ A` / `SAQ A-EP` / `SAQ D` / `ROC`) scoping, defaulting conservatively to `Merchant / SAQ D` with SAQ-A scope-minimization recommendations.
 - Target harnesses: Antigravity, Claude Code, Codex, Cursor.
@@ -382,7 +382,7 @@ Every active finding MUST contain:
 4. **Synthesizer-Only Deferral Reconciliation**: Auditors remain blind to `pci_resolution_log.md`; `pci-synthesizer` reconciles non-expired deferrals into a separate non-blocking section (flagging expired deferrals as active `Major`).
 5. **Fresh-Eyes Isolation for `/pci-drift-report`**: `/pci-drift-report` dispatches the stateless auditors in `Mode: DRIFT`, while `/pci-scope` remains interactive in the stateful parent.
 6. **Bundled Zero-Dependency Scanner Redactor (`scripts/run_scanners.py`)**: Mechanically redacts Luhn-valid PANs and secrets before scanner output ever enters LLM context or temp files.
-7. **Strict `Incomplete` Verdict & Artifact Override**: Unreadable targets/standards always yield `Incomplete` (never false `Pass`); supports `PCI artifact directory: <path>` override mirroring EGM.
+7. **Strict `Incomplete` Verdict & Artifact Override**: Unreadable targets/standards always yield `Incomplete` (never false `Pass`); supports `PCI artifact directory: <path>` override.
 
 ### Left to the Builder
 - Visual artwork details of `assets/logo.svg`, `assets/icon.svg`, `.claude-plugin/icon.png`, and per-skill `assets/icon.svg` (subject to square >=128px, high-contrast, ~10% margin constraints).

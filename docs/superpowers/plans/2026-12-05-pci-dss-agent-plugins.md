@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build `pci-dss-agent-plugins`, a multi-harness (Antigravity, Claude Code, Codex, Cursor), review-focused PCI-DSS v4.0.1 engineering compliance plugin modeled on the Elephant-Goldfish Model (EGM).
+**Goal:** Build `pci-dss-agent-plugins`, a multi-harness (Antigravity, Claude Code, Codex, Cursor), review-focused PCI-DSS v4.0.1 engineering compliance plugin modeled on the Elephant-Goldfish Model dual-memory architecture.
 
 **Architecture:** A single canonical plugin bundle (`skills/`, `agents/`, `resources/`, `rules/AGENTS.md`, `scripts/run_scanners.py`) paired with thin harness manifests and read-only subagent adapters (`.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, `.cursor-plugin/`). Stateful skills orchestrate flat parallel dispatch of 6 domain-specialist read-only auditors (`Mode: REVIEW` and `Mode: DRIFT`) and reconcile findings post-hoc via `pci-synthesizer` (or parent synthesis on Cursor).
 
@@ -83,7 +83,7 @@ Expected: FAIL (missing manifests, icons, and `rules/AGENTS.md`).
 - `.gitignore`: ignore `__pycache__/`, `*.pyc`, `.pytest_cache/`, `.DS_Store`, `pci_scanner_output*.md`.
 - `LICENSE`: standard Apache License 2.0 text with `Copyright 2026 irihit`.
 - `assets/logo.svg`, `assets/icon.svg`, `.cursor-plugin/assets/icon.svg`: clean high-contrast square (`viewBox="0 0 256 256"`, ~10% margin) shield+card/eye SVG emblem readable on light & dark backgrounds; generate `.claude-plugin/icon.png` (256×256 RGBA PNG matching the brand palette using Python stdlib `zlib`+`struct`).
-- `plugin.json`: strictly `name`, `displayName`, `version`, `description`, `logo: "assets/logo.svg"`, and 3 concise `suggestedPrompts` covering EGM design review, code/IaC audit, and CDE scope mapping.
+- `plugin.json`: strictly `name`, `displayName`, `version`, `description`, `logo: "assets/logo.svg"`, and 3 concise `suggestedPrompts` covering design doc review, code/IaC audit, and CDE scope mapping.
 - `.claude-plugin/plugin.json`: includes `agents` list referencing `./.claude-plugin/agents/{scope_boundary,data_crypto,auth_access,appsec_client,logging_audit,scope_challenger,synthesizer}.md`, `icon: "./.claude-plugin/icon.png"`, `documentationUrl`, `supportUrl`, `license`, `repository`, `author`.
 - `.claude-plugin/marketplace.json`, `.cursor-plugin/marketplace.json`, `.agents/plugins/marketplace.json`: owner/interface `irihit` / `PCI-DSS v4.0.1 Engineering Guard`, plugin `"pci-dss-agent-plugins"`, `"source": "./"`.
 - `.codex-plugin/plugin.json`: `"skills": "./skills/"`, `"requires_local_executor": true`, `interface` block with `displayName`, `shortDescription`, `longDescription`, `developerName: "irihit"`, `defaultPrompt` (3 items), `logo: "./assets/icon.svg"`, `composerIcon: "./assets/icon.svg"`.
@@ -238,7 +238,7 @@ Expected: FAIL (missing agent and adapter files).
 
 - Each of the 6 canonical auditors follows Spec Section 7.3 verbatim: Universal PCI Auditor Mandates (read-only, zero history, blind to `pci_resolution_log.md`, `Incomplete` on unreadable file, PAN redaction), exact requirement ownership table, `EntityRole` (`Merchant`/`Service Provider`) & `ComplianceProfile` (`SAQ A`/`SAQ A-EP`/`SAQ D`/`ROC`) filtering, `EvaluationMode` (`Holistic` vs `Scoped` with `Unverified / Outside Artifact Scope`), `Mode: REVIEW` and `Mode: DRIFT` instructions, and the deterministic 9-field Finding Schema (including `Fingerprint`).
 - `agents/synthesizer.md`: post-hoc aggregator that deduplicates findings across auditors, preserves all Requirement IDs, reconciles non-expired deferrals from `pci_resolution_log.md` (escalating expired deferrals to active `Major`), separates `Unverified / Outside Artifact Scope` and `Skipped Auditors`, computes deterministic Overall Verdict, and writes `pci_review_report.md` or `pci_drift_report.md` matching `resources/pci_report_templates.md`.
-- `.claude-plugin/agents/*.md`: thin Claude adapters matching EGM's `.claude-plugin/agents/` convention, with post-hoc `synthesizer.md` restricted to `tools: [Read, Grep, Glob, Write]`.
+- `.claude-plugin/agents/*.md`: thin Claude adapters with `omitClaudeMd: true` and read-only tools for the 6 auditors, and post-hoc `synthesizer.md` restricted to `tools: [Read, Grep, Glob, Write]`.
 - `.cursor-plugin/agents/*.md` + `.cursor-plugin/rules/pci-dss-agent-plugins.mdc`: thin Cursor read-only adapters requiring absolute `PCI_PLUGIN_ROOT` task value and parent-owned synthesis.
 
 - [ ] **Step 4: Run tests to verify pass**
@@ -283,11 +283,11 @@ Expected: FAIL (missing `skills/`).
 
 - [ ] **Step 3: Author all 5 skills (`SKILL.md`, `agents/openai.yaml`, `assets/icon.svg`)**
 
-- `skills/pci-scope/SKILL.md`: Stateful interactive workflow extracting PAN/CHD/SAD flows from EGM design docs, code, or IaC; establishes `EntityRole` & `ComplianceProfile`; classifies CDE / Connected-to / Out-of-Scope; recommends concrete scope-reduction architectures (PSP Hosted Fields, Redirect, Tokenization, P2PE, Segmentation); writes `pci_scope_map.md` with C4/data-flow Mermaid diagram.
-- `skills/pci-review/SKILL.md`: Full flat-parallel stateless audit supporting EGM design docs, code, IaC, git diffs (`--diff`), and mixed targets; auto-detects `EvaluationMode` (`Holistic` vs `Scoped`), reads `pci_scope_map.md` if present, offers opt-in `scripts/run_scanners.py` pre-pass, applies smart applicability filter (overridable with `--all`), dispatches applicable auditors in parallel with zero parent history, verifies every auditor completed & read required files, runs post-hoc `pci-synthesizer` (passing `pci_resolution_log.md` if present, or executing `agents/synthesizer.md` in parent on Cursor), writes `pci_review_report.md`, and outputs compact chat handoff.
+- `skills/pci-scope/SKILL.md`: Stateful interactive workflow extracting PAN/CHD/SAD flows from design docs, code, or IaC; establishes `EntityRole` & `ComplianceProfile`; classifies CDE / Connected-to / Out-of-Scope; recommends concrete scope-reduction architectures (PSP Hosted Fields, Redirect, Tokenization, P2PE, Segmentation); writes `pci_scope_map.md` with C4/data-flow Mermaid diagram.
+- `skills/pci-review/SKILL.md`: Full flat-parallel stateless audit supporting design docs, code, IaC, git diffs (`--diff`), and mixed targets; auto-detects `EvaluationMode` (`Holistic` vs `Scoped`), reads `pci_scope_map.md` if present, offers opt-in `scripts/run_scanners.py` pre-pass, applies smart applicability filter (overridable with `--all`), dispatches applicable auditors in parallel with zero parent history, verifies every auditor completed & read required files, runs post-hoc `pci-synthesizer` (passing `pci_resolution_log.md` if present, or executing `agents/synthesizer.md` in parent on Cursor), writes `pci_review_report.md`, and outputs compact chat handoff.
 - `skills/pci-review-loop/SKILL.md`: Targeted/iterative lightweight review supporting custom auditor subsets, presets (`quick-pr`, `design-only`, `iac-only`, `client-payment-page`), requirement filters, and iterative re-audit until active `Blocker == 0`.
-- `skills/pci-resolve/SKILL.md`: Interactive finding resolution walking `Blocker` → `Major` → `Nit` one decision at a time; patches EGM design docs, code, or IaC after approval OR logs formal Compensating Control / Customized Approach / TRA deferrals (with `Fingerprint`, owner, rationale, and `YYYY-MM-DD` expiration) in `pci_resolution_log.md`. Never silently drops a `Blocker`.
-- `skills/pci-drift-report/SKILL.md`: Stateless `Mode: DRIFT` comparison of approved EGM design docs and/or `pci_scope_map.md` against current source code, IaC, and dependencies; synthesizes `pci_drift_report.md`.
+- `skills/pci-resolve/SKILL.md`: Interactive finding resolution walking `Blocker` → `Major` → `Nit` one decision at a time; patches design docs, code, or IaC after approval OR logs formal Compensating Control / Customized Approach / TRA deferrals (with `Fingerprint`, owner, rationale, and `YYYY-MM-DD` expiration) in `pci_resolution_log.md`. Never silently drops a `Blocker`.
+- `skills/pci-drift-report/SKILL.md`: Stateless `Mode: DRIFT` comparison of approved design docs and/or `pci_scope_map.md` against current source code, IaC, and dependencies; synthesizes `pci_drift_report.md`.
 - Create crisp per-skill `assets/icon.svg` and `agents/openai.yaml` for all 5 skills.
 
 - [ ] **Step 4: Run tests to verify pass**
@@ -333,7 +333,7 @@ Expected: FAIL (missing `docs/*.md`, `README.md`, `README.ja.md`).
 - `docs/claude.md`: Claude Code install (`claude plugin marketplace add irihit/pci-dss-agent-plugin`, `claude plugin install pci-dss-agent-plugins@pci-dss-agent-plugins`), `${CLAUDE_PLUGIN_ROOT}` resolution, read-only permissions, `omitClaudeMd: true`, post-hoc synthesizer rules, Cowork compatibility.
 - `docs/codex.md`: Codex CLI install, 3-parent root resolution, explicit `fork_context: false` / `fork_turns: "none"` isolation, `PCI artifact directory:` override.
 - `docs/cursor.md`: Cursor local plugin install (`~/.cursor/plugins/local/pci-dss-agent-plugins`), `PCI_PLUGIN_ROOT` routing, read-only `Task` dispatch, parent synthesis.
-- `README.md` (English) & `README.ja.md` (Japanese mirror): Logo header, tagline, language switcher (`English | 日本語`), EGM complementary workflow diagram (Mermaid), quickstart for reviewing an EGM design doc + code + IaC, 4-harness install commands, 5-skill table, 6+1 auditor table, Role/SAQ profile summary, optional CLI scanner usage, non-QSA disclaimer, Apache-2.0 license.
+- `README.md` (English) & `README.ja.md` (Japanese mirror): Logo header, tagline, language switcher (`English | 日本語`), review workflow diagram (Mermaid), quickstart for reviewing a design doc + code + IaC, 4-harness install commands, 5-skill table, 6+1 auditor table, Role/SAQ profile summary, optional CLI scanner usage, non-QSA disclaimer, Apache-2.0 license.
 
 - [ ] **Step 4: Run tests to verify pass**
 
@@ -352,7 +352,7 @@ git commit -m "docs: add 4-harness integration guides and bilingual READMEs"
 ### Task 7: Synthetic Verification Fixtures & End-to-End Integrity Verification
 
 **Files:**
-- Create: `tests/fixtures/sample_egm_design.md`
+- Create: `tests/fixtures/sample_checkout_design.md`
 - Create: `tests/fixtures/sample_payment_handler.py`
 - Create: `tests/fixtures/sample_cde_network.tf`
 - Test: `tests/test_plugin_integrity.py` (append `TestFixtures`)
@@ -364,7 +364,7 @@ git commit -m "docs: add 4-harness integration guides and bilingual READMEs"
 - [ ] **Step 1: Add failing `TestFixtures` to `tests/test_plugin_integrity.py`**
 
 Add `TestFixtures` covering Review Focus #4:
-- `test_fixtures_exist`: `tests/fixtures/sample_egm_design.md`, `tests/fixtures/sample_payment_handler.py`, and `tests/fixtures/sample_cde_network.tf` exist and are non-empty.
+- `test_fixtures_exist`: `tests/fixtures/sample_checkout_design.md`, `tests/fixtures/sample_payment_handler.py`, and `tests/fixtures/sample_cde_network.tf` exist and are non-empty.
 - `test_zero_luhn_valid_pans_in_repo_content`: scan every `.md`, `.py`, `.tf`, `.json`, `.yaml`, `.mdc` file across `tests/fixtures/`, `docs/`, `resources/`, `agents/`, `skills/`, `rules/`, `README.md`, and `README.ja.md` for contiguous/spaced/dashed 13–19 digit sequences and assert ZERO pass `luhn_is_valid` (preventing accidental live PAN commits).
 
 - [ ] **Step 2: Run tests to verify failure**
@@ -375,7 +375,7 @@ Expected: FAIL (`tests/fixtures/` files do not exist yet).
 - [ ] **Step 3: Author synthetic verification fixtures**
 
 Create realistic, compact fixtures with clearly synthetic non-Luhn placeholder values (e.g., `"0000-0000-0000-0001"` — verify Luhn fails!):
-- `tests/fixtures/sample_egm_design.md`: EGM-style checkout design doc with intentional PCI-DSS v4.0.1 gaps (server proxies raw PAN instead of PSP Hosted Fields, missing Req 6.4.3 script inventory and Req 11.6.1 tamper detection, missing CDE segmentation diagram, missing MFA for admin access).
+- `tests/fixtures/sample_checkout_design.md`: Synthetic checkout design doc with intentional PCI-DSS v4.0.1 gaps (server proxies raw PAN instead of PSP Hosted Fields, missing Req 6.4.3 script inventory and Req 11.6.1 tamper detection, missing CDE segmentation diagram, missing MFA for admin access).
 - `tests/fixtures/sample_payment_handler.py`: Python checkout handler with intentional violations (logging raw request body containing card fields, storing `cvv` in DB, weak MD5/AES-ECB usage, missing session timeout).
 - `tests/fixtures/sample_cde_network.tf`: Terraform HCL with intentional violations (`0.0.0.0/0` ingress to payment DB port 5432, unencrypted RDS storage, TLS 1.0 policy on ALB, 7-day CloudWatch log retention instead of 12 months).
 

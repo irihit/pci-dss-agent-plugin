@@ -13,7 +13,7 @@
   "interface": {
     "displayName": "PCI-DSS v4.0.1 Engineering Guard",
     "shortDescription": "Shift-left PCI-DSS v4.0.1 audits for design, code, and IaC",
-    "longDescription": "Audit EGM design documents, application source code, Infrastructure-as-Code, and git PR diffs against PCI-DSS v4.0.1 using six stateless read-only specialist auditors. Supports CDE scope mapping, interactive remediation, deferral tracking, and compliance drift detection. Advisory engineering review only; does not replace a QSA.",
+    "longDescription": "Audit design documents, application source code, Infrastructure-as-Code, and git PR diffs against PCI-DSS v4.0.1 using six stateless read-only specialist auditors. Supports CDE scope mapping, interactive remediation, deferral tracking, and compliance drift detection. Advisory engineering review only; does not replace a QSA.",
     "developerName": "irihit",
     "brandColor": "#0F4C81",
     "category": "Security",
@@ -23,7 +23,7 @@
       "Detect compliance drift against approved designs"
     ],
     "defaultPrompt": [
-      "Review my EGM design doc for PCI-DSS v4.0.1 compliance gaps",
+      "Review my design doc for PCI-DSS v4.0.1 compliance gaps",
       "Audit my payment service code and Terraform IaC for PAN leaks and CDE boundary issues",
       "Map the CDE scope and propose Hosted Fields or tokenization scope reductions"
     ],

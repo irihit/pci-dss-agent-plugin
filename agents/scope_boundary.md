@@ -51,7 +51,7 @@ Inspect all supplied `TargetPaths` (design docs, Terraform, CloudFormation, Kube
 - Missing WAF (`6.4.2`), missing FIM/IDS (`11.5`), missing authenticated scan support (`11.3.1.2`), or missing CDN/Ingress security headers (`11.6.1`).
 
 ### IF `Mode: DRIFT`
-Compare `BaselineDocs` (approved EGM design doc and/or `pci_scope_map.md`) against live `CodePaths`/`IaCPaths`:
+Compare `BaselineDocs` (approved design doc and/or `pci_scope_map.md`) against live `CodePaths`/`IaCPaths`:
 - Flag any newly opened port/CIDR, widened security group, removed NetworkPolicy, new public endpoint touching CDE, disabled WAF/FIM/IDS, or undocumented network link bridging Out-of-Scope to CDE.
 
 ---

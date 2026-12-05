@@ -479,7 +479,7 @@ class TestDocumentationAndLinks(unittest.TestCase):
 
 class TestFixtures(unittest.TestCase):
     FIXTURE_FILES = (
-        "tests/fixtures/sample_egm_design.md",
+        "tests/fixtures/sample_checkout_design.md",
         "tests/fixtures/sample_payment_handler.py",
         "tests/fixtures/sample_cde_network.tf",
     )
@@ -521,6 +521,20 @@ class TestFixtures(unittest.TestCase):
                 if luhn_is_valid(digits):
                     offenders.append(f"{path.relative_to(REPO_ROOT)}: {match}")
         self.assertEqual(offenders, [], f"Luhn-valid PAN sequences found in repo: {offenders}")
+
+    def test_no_non_generic_tool_assumptions(self) -> None:
+        banned_terms = ("o" + "hm", "owl-" + "hummingbird", "e" + "gm")
+        banned_re = re.compile(r"\b(?:" + "|".join(banned_terms) + r")\b", re.IGNORECASE)
+        allowed_suffixes = {".md", ".py", ".tf", ".json", ".yaml", ".mdc"}
+        offenders: list[str] = []
+        for path in REPO_ROOT.rglob("*"):
+            if ".git" in path.parts or "__pycache__" in path.parts or ".superpowers" in path.parts:
+                continue
+            if path.is_file() and path.suffix in allowed_suffixes:
+                text = path.read_text(encoding="utf-8")
+                if banned_re.search(text):
+                    offenders.append(str(path.relative_to(REPO_ROOT)))
+        self.assertEqual(offenders, [], f"Unexpected tool-specific references found: {offenders}")
 
 
 if __name__ == "__main__":

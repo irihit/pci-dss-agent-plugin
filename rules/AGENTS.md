@@ -25,7 +25,7 @@ These rules apply whenever running `/pci-scope`, `/pci-review`, `/pci-review-loo
 ## 4. Scoping, Profiles & Language
 
 - Respect `EntityRole` (`Merchant` | `Service Provider`) and `ComplianceProfile` (`SAQ A` | `SAQ A-EP` | `SAQ D` | `ROC`) from `pci_scope_map.md` or user input. When unspecified, default conservatively to `Merchant` / `SAQ D` and flag opportunities to shrink scope to `SAQ A`.
-- Never reject existing Markdown design documents (such as EGM `design_draft.md` or OHM `requirements_draft.md`) for lacking a custom PCI template.
+- Never reject existing Markdown design documents (such as architecture specs, RFCs, ADRs, or PRDs) for lacking a custom PCI template.
 - Write user-facing chat summaries and generated compliance artifacts in the user's active conversation language (defaulting to English), while keeping PCI-DSS v4.0.1 Requirement IDs, Severity labels (`Blocker`, `Major`, `Nit`), Verdict labels (`Pass`, `Conditional Pass`, `Fail`, `Incomplete`), and `Fingerprint` tokens verbatim in English.
 
 ## 5. Non-QSA Advisory Boundary

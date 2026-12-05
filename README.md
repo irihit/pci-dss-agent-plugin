@@ -25,14 +25,14 @@
 
 ## Overview
 
-`pci-dss-agent-plugins` adapts the **Elephant-Goldfish Model (EGM)** dual-memory architecture to shift-left **PCI-DSS v4.0.1** engineering reviews (including all future-dated requirements that became mandatory on **March 31, 2025**).
+`pci-dss-agent-plugins` adapts the **Elephant-Goldfish Model** dual-memory architecture (stateful orchestrator + stateless fresh-eyes reviewers) to shift-left **PCI-DSS v4.0.1** engineering reviews (including all future-dated requirements that became mandatory on **March 31, 2025**).
 
-It is intentionally **review-focused** so it complements design-authoring plugins like EGM (`/egm-draft`) or OHM (`/ohm-draft`) with zero workflow overlap:
+It is intentionally **review-focused**—auditing any Markdown design document (architecture specs, RFCs, ADRs, PRDs), application source code, IaC, or git PR diff without imposing a custom authoring workflow or template:
 
 ```mermaid
 flowchart LR
-    EGM["EGM / OHM Design Doc<br/>Code / IaC / Git PR Diff"] --> Scope["/pci-scope<br/>Map & Minimize CDE"]
-    EGM --> Review["/pci-review or /pci-review-loop<br/>6 Stateless Read-Only Auditors"]
+    Inputs["Design Docs / RFCs / ADRs<br/>Code / IaC / Git PR Diff"] --> Scope["/pci-scope<br/>Map & Minimize CDE"]
+    Inputs --> Review["/pci-review or /pci-review-loop<br/>6 Stateless Read-Only Auditors"]
     Scope --> Review
     Review --> Resolve["/pci-resolve<br/>Patch or Log Compensating Control / TRA"]
     Resolve --> Drift["/pci-drift-report<br/>Baseline vs Live Code & IaC"]
@@ -40,7 +40,7 @@ flowchart LR
 
 ### Core Guarantees
 - **Fresh-Eyes Isolation**: All 6 PCI-DSS domain auditors run in isolated read-only subagent contexts with zero parent conversation history and zero visibility into prior deferrals (`pci_resolution_log.md`). If subagent isolation is unavailable or any required file is unreadable, the verdict is **`Incomplete`** (never a false `Pass`).
-- **EGM Interoperability**: Audit EGM `design_draft.md`, ADRs, source code, Terraform/Kubernetes/CloudFormation/Dockerfiles, or git diffs (`--diff main...HEAD`) with zero template lock-in.
+- **Template-Agnostic Design & Code Review**: Audit any Markdown design document, RFC, ADR, PRD, source code, Terraform/Kubernetes/CloudFormation/Dockerfiles, or git diffs (`--diff main...HEAD`) with zero template lock-in.
 - **Role & SAQ Profile Aware**: Supports `Merchant` vs. `Service Provider` (activating Req 3.6.1.1, Req 10.7.1, Req 11.4.6, Req 11.5.1.1, and Appendix A1) and `SAQ A` / `SAQ A-EP` / `SAQ D` / `ROC`, defaulting conservatively to `Merchant / SAQ D` while actively recommending `SAQ A` scope reductions (Hosted Fields / Redirect / Tokenization).
 - **Holistic vs. Scoped Reviews**: Full design docs get holistic coverage; partial code/IaC/PR reviews move out-of-layer controls to non-blocking `Unverified / Outside Artifact Scope` so daily PRs stay high-signal.
 - **Mechanical PAN Redaction**: Optional local CLI scanner wrapper (`scripts/run_scanners.py` for `gitleaks`, `semgrep`, `checkov`, `trivy`) deterministically masks Luhn-valid 13–19 digit PANs to `BIN(6)******LAST(4)` before output enters LLM context.
@@ -95,7 +95,7 @@ Reload Cursor and see [Cursor guide](docs/cursor.md) and the full [Harnesses mat
 
 ## Quickstart
 
-Review an existing EGM design doc, backend payment handler, and Terraform IaC together:
+Review an existing design doc, backend payment handler, and Terraform IaC together:
 
 ```text
 /pci-review docs/designs/checkout.md src/payments/ infra/terraform/
@@ -119,7 +119,7 @@ Walk through findings interactively and apply patches or log formal Compensating
 /pci-resolve
 ```
 
-Detect compliance drift between approved EGM design docs and live code/IaC:
+Detect compliance drift between approved design docs and live code/IaC:
 
 ```text
 /pci-drift-report docs/designs/checkout.md src/payments/ infra/terraform/
@@ -132,10 +132,10 @@ Detect compliance drift between approved EGM design docs and live code/IaC:
 | Skill | Mode | Purpose | Output Artifact |
 | :--- | :--- | :--- | :--- |
 | [`/pci-scope`](skills/pci-scope/SKILL.md) | Stateful Parent | Map Account Data/SAD flows, classify CDE / Connected-to / Out-of-Scope, set `EntityRole` & `ComplianceProfile`, and recommend scope reductions. | `pci_scope_map.md` |
-| [`/pci-review`](skills/pci-review/SKILL.md) | Stateless Parallel Swarm (`Mode: REVIEW`) | Full PCI-DSS v4.0.1 audit of EGM design docs, code, IaC, and git diffs with smart applicability filtering and optional redacted CLI pre-scan. | `pci_review_report.md` |
+| [`/pci-review`](skills/pci-review/SKILL.md) | Stateless Parallel Swarm (`Mode: REVIEW`) | Full PCI-DSS v4.0.1 audit of design docs, code, IaC, and git diffs with smart applicability filtering and optional redacted CLI pre-scan. | `pci_review_report.md` |
 | [`/pci-review-loop`](skills/pci-review-loop/SKILL.md) | Stateless Parallel Swarm (`Mode: REVIEW`) | Fast targeted/iterative audit via presets (`quick-pr`, `design-only`, `iac-only`, `client-payment-page`), custom auditors, or requirement filters. | `pci_review_report.md` |
 | [`/pci-resolve`](skills/pci-resolve/SKILL.md) | Stateful Parent | Severity-ordered (`Blocker` → `Major` → `Nit`) interactive remediation or formal deferral logging with `Fingerprint` and `YYYY-MM-DD` expiration. | Updated targets + `pci_resolution_log.md` |
-| [`/pci-drift-report`](skills/pci-drift-report/SKILL.md) | Stateless Parallel Swarm (`Mode: DRIFT`) | Fresh-eyes comparison of approved EGM design docs / `pci_scope_map.md` against current source code and IaC. | `pci_drift_report.md` |
+| [`/pci-drift-report`](skills/pci-drift-report/SKILL.md) | Stateless Parallel Swarm (`Mode: DRIFT`) | Fresh-eyes comparison of approved design docs / `pci_scope_map.md` against current source code and IaC. | `pci_drift_report.md` |
 
 ---
 
