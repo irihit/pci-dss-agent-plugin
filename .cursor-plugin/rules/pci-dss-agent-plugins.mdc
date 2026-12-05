@@ -1,0 +1,21 @@
+---
+description: Cursor runtime routing for pci-dss-agent-plugins workflows only.
+alwaysApply: true
+---
+
+Apply these instructions only when executing a `pci-dss-agent-plugins` skill (`/pci-scope`, `/pci-review`, `/pci-review-loop`, `/pci-resolve`, `/pci-drift-report`).
+
+Before execution, identify the absolute path of the selected `SKILL.md`.
+For `PCI_PLUGIN_ROOT/skills/<directory>/SKILL.md`, ascend three directories to `PCI_PLUGIN_ROOT`.
+Confirm that `PCI_PLUGIN_ROOT/.cursor-plugin/plugin.json`, `PCI_PLUGIN_ROOT/agents/`, `PCI_PLUGIN_ROOT/resources/`, and `PCI_PLUGIN_ROOT/docs/cursor.md` exist.
+Read `PCI_PLUGIN_ROOT/docs/cursor.md` before following the canonical skill.
+
+Resolve `agents/`, `resources/`, `scripts/`, and `docs/` against `PCI_PLUGIN_ROOT`.
+Pass absolute file paths and `PCI_PLUGIN_ROOT` as an explicit task value to every read-only auditor child.
+
+Keep scoping, optional `scripts/run_scanners.py` execution, post-hoc synthesis, remediation, and all artifact writes in the **parent** context.
+Do NOT spawn an unrestricted synthesizer subagent in Cursor; instead, the parent reads `PCI_PLUGIN_ROOT/agents/synthesizer.md` and `PCI_PLUGIN_ROOT/resources/pci_report_templates.md`, reconciles `pci_resolution_log.md` (if present), and writes the consolidated report to the user's working directory (or `PCI artifact directory: <path>`).
+
+For every review or drift check, dispatch a fresh native read-only Task for each applicable registered auditor type (`pci-scope-boundary`, `pci-data-crypto`, `pci-auth-access`, `pci-appsec-client`, `pci-logging-audit`, `pci-scope-challenger`). Never resume a previous reviewer or pass parent conversation history.
+If any auditor cannot launch, read required files, or finish, mark the report `Incomplete` and do not simulate the reviewer in the parent context.
+Always redact suspected PANs to `BIN(6)******LAST(4)` in all outputs.

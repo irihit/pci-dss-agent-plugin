@@ -1,0 +1,31 @@
+{
+  "name": "pci-dss-agent-plugins",
+  "displayName": "PCI-DSS v4.0.1 Engineering Guard",
+  "version": "0.1.0",
+  "description": "Shift-left PCI-DSS v4.0.1 compliance review for design docs, source code, and IaC using stateless fresh-eyes specialist auditors.",
+  "author": {
+    "name": "irihit"
+  },
+  "homepage": "https://github.com/irihit/pci-dss-agent-plugin",
+  "repository": "https://github.com/irihit/pci-dss-agent-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "pci-dss",
+    "pci-dss-4-0-1",
+    "security-review",
+    "compliance",
+    "shift-left"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/irihit/pci-dss-agent-plugin/blob/main/docs/claude.md",
+  "supportUrl": "https://github.com/irihit/pci-dss-agent-plugin/issues",
+  "agents": [
+    "./.claude-plugin/agents/scope_boundary.md",
+    "./.claude-plugin/agents/data_crypto.md",
+    "./.claude-plugin/agents/auth_access.md",
+    "./.claude-plugin/agents/appsec_client.md",
+    "./.claude-plugin/agents/logging_audit.md",
+    "./.claude-plugin/agents/scope_challenger.md",
+    "./.claude-plugin/agents/synthesizer.md"
+  ]
+}

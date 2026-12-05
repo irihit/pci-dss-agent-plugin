@@ -1,0 +1,15 @@
+{
+  "name": "pci-dss-agent-plugins",
+  "version": "0.1.0",
+  "description": "Shift-left PCI-DSS v4.0.1 compliance review for design docs, source code, and IaC using stateless fresh-eyes specialist auditors.",
+  "author": {
+    "name": "irihit"
+  },
+  "homepage": "https://github.com/irihit/pci-dss-agent-plugin",
+  "repository": "https://github.com/irihit/pci-dss-agent-plugin",
+  "license": "Apache-2.0",
+  "logo": ".cursor-plugin/assets/icon.svg",
+  "skills": "./skills/",
+  "agents": "./.cursor-plugin/agents/",
+  "rules": "./.cursor-plugin/rules/"
+}

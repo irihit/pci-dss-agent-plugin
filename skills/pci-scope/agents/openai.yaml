@@ -1,0 +1,6 @@
+interface:
+  display_name: "PCI Scope"
+  short_description: "Map CDE boundaries and minimize PCI-DSS v4.0.1 scope"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#0F4C81"

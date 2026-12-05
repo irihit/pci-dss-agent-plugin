@@ -1,0 +1,12 @@
+{
+  "name": "pci-dss-agent-plugins",
+  "displayName": "PCI-DSS v4.0.1 Engineering Guard",
+  "version": "0.1.0",
+  "description": "Shift-left PCI-DSS v4.0.1 compliance review for design docs, source code, and IaC using stateless fresh-eyes specialist auditors.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Review my design doc for PCI-DSS v4.0.1 compliance gaps",
+    "Audit my payment service code and Terraform IaC for PAN leaks and CDE boundary issues",
+    "Map the CDE scope and propose Hosted Fields or tokenization scope reductions"
+  ]
+}
