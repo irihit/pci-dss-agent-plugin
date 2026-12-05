@@ -1,0 +1,36 @@
+{
+  "name": "pci-dss-agent-plugins",
+  "version": "0.1.0",
+  "description": "Shift-left PCI-DSS v4.0.1 compliance review for design docs, source code, and IaC using stateless fresh-eyes specialist auditors.",
+  "author": {
+    "name": "irihit"
+  },
+  "homepage": "https://github.com/irihit/pci-dss-agent-plugin",
+  "repository": "https://github.com/irihit/pci-dss-agent-plugin",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "PCI-DSS v4.0.1 Engineering Guard",
+    "shortDescription": "Shift-left PCI-DSS v4.0.1 audits for design, code, and IaC",
+    "longDescription": "Audit EGM design documents, application source code, Infrastructure-as-Code, and git PR diffs against PCI-DSS v4.0.1 using six stateless read-only specialist auditors. Supports CDE scope mapping, interactive remediation, deferral tracking, and compliance drift detection. Advisory engineering review only; does not replace a QSA.",
+    "developerName": "irihit",
+    "brandColor": "#0F4C81",
+    "category": "Security",
+    "capabilities": [
+      "Audit design docs, code, and IaC for PCI-DSS v4.0.1",
+      "Map and minimize CDE scope",
+      "Detect compliance drift against approved designs"
+    ],
+    "defaultPrompt": [
+      "Review my EGM design doc for PCI-DSS v4.0.1 compliance gaps",
+      "Audit my payment service code and Terraform IaC for PAN leaks and CDE boundary issues",
+      "Map the CDE scope and propose Hosted Fields or tokenization scope reductions"
+    ],
+    "websiteURL": "https://github.com/irihit/pci-dss-agent-plugin",
+    "supportURL": "https://github.com/irihit/pci-dss-agent-plugin/issues",
+    "termsOfServiceURL": "https://github.com/irihit/pci-dss-agent-plugin/blob/main/LICENSE",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg"
+  }
+}

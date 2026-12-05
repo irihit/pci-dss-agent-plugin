@@ -1,0 +1,6 @@
+interface:
+  display_name: "PCI Review Loop"
+  short_description: "Run targeted presets or iterative PCI-DSS PR audit loops"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#1E78C8"
